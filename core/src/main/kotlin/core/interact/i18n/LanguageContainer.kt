@@ -9,6 +9,7 @@ enum class Language(override val id: Short, val container: LanguageContainer) : 
     KOR(1, LanguageKOR()),
     JPN(2, LanguageJPN()),
     PRK(4, LanguagePRK()),
+    EPO(5, LanguageEPO()),
 }
 
 sealed interface LanguageContainer {

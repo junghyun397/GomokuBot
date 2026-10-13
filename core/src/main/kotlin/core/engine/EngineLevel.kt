@@ -37,7 +37,7 @@ enum class EngineLevel(
         config = BASE_CONFIG.copy(
             workers = 1U,
             tt_size = 1024 * 1024 * 8,
-            max_depth = 6,
+            max_depth = 2,
             max_quiescence_depth = 4,
             initial_timer = BASE_TIMER.copy(
                 turn = "10"
@@ -52,10 +52,10 @@ enum class EngineLevel(
         config = BASE_CONFIG.copy(
             workers = 1U,
             tt_size = 1024 * 1024 * 16,
-            max_depth = 12,
-            max_quiescence_depth = 12,
+            max_depth = 6,
+            max_quiescence_depth = 8,
             initial_timer = BASE_TIMER.copy(
-                turn = "400"
+                turn = "80"
             ),
         ),
         rating = EloRating(1000.0F),
@@ -67,9 +67,9 @@ enum class EngineLevel(
         config = BASE_CONFIG.copy(
             workers = 1U,
             tt_size = 1024 * 1024 * 32,
-            max_quiescence_depth = 24,
+            max_quiescence_depth = 12,
             initial_timer = BASE_TIMER.copy(
-                turn = "1200"
+                turn = "1000"
             ),
         ),
         rating = EloRating(1200.0F),
@@ -108,7 +108,7 @@ enum class EngineLevel(
             workers = 4U,
             tt_size = 1024 * 1024 * 128,
             initial_timer = BASE_TIMER.copy(
-                turn = "16000"
+                turn = "24000"
             ),
         ),
         rating = EloRating(2000.0F),
@@ -121,7 +121,7 @@ enum class EngineLevel(
             workers = 4U,
             tt_size = 1024 * 1024 * 128,
             initial_timer = BASE_TIMER.copy(
-                turn = "32000"
+                turn = "48000"
             )
         ),
         rating = EloRating(2400.0F),
