@@ -21,7 +21,6 @@ import core.session.entities.Rule
 import dev.minn.jda.ktx.interactions.commands.choice
 import dev.minn.jda.ktx.interactions.commands.option
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.assets.DISCORD_PLATFORM_ID
 import discord.assets.profile
 import discord.assets.userId
@@ -40,11 +39,11 @@ object StartCommandParser : CommandParser, ParsableCommand, BuildableCommand {
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.startCommand}` or `$COMMAND_PREFIX${container.startCommand}`",
+            slashCommand = container.startCommand,
             description = container.commandUsageStartEngine
         ),
         BuildableCommand.Usage(
-            usage = "`/${container.startCommand} @mention` or `$COMMAND_PREFIX${container.startCommand} @mention`",
+            slashCommand = "${container.startCommand} @mention",
             description = container.commandUsageStartPvp
         ),
     )

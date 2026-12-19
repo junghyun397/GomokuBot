@@ -16,7 +16,6 @@ import core.session.SessionPool
 import dev.minn.jda.ktx.interactions.commands.option
 import dev.minn.jda.ktx.interactions.commands.slash
 import dev.minn.jda.ktx.interactions.commands.subcommand
-import discord.assets.COMMAND_PREFIX
 import discord.assets.DISCORD_PLATFORM_ID
 import discord.assets.userId
 import discord.interact.UserInteractionContext
@@ -34,15 +33,16 @@ object RankCommandParser : CommandParser, ParsableCommand, BuildableCommand {
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.rankCommand} ${container.rankCommandSubGlobal}` or `$COMMAND_PREFIX${container.rankCommand}`",
+            slashCommand = "${container.rankCommand} ${container.rankCommandSubGlobal}",
+            mentionCommand = container.rankCommand,
             description = container.commandUsageRankGlobal
         ),
         BuildableCommand.Usage(
-            usage = "`/${container.rankCommand} ${container.rankCommandSubServer}` or `$COMMAND_PREFIX${container.rankCommand} ${container.rankCommandSubServer}`",
+            slashCommand = "${container.rankCommand} ${container.rankCommandSubServer}",
             description = container.commandUsageRankServer
         ),
         BuildableCommand.Usage(
-            usage = "`/${container.rankCommand} ${container.rankCommandSubUser} @mention` or `$COMMAND_PREFIX${container.rankCommand} ${container.rankCommandSubUser} @mention`",
+            slashCommand = "${container.rankCommand} ${container.rankCommandSubUser} @mention",
             description = container.commandUsageRankUser
         ),
     )
@@ -80,7 +80,8 @@ object RankCommandParser : CommandParser, ParsableCommand, BuildableCommand {
             context.config.language.container.rankCommandSubServer ->
                 Either.Right(RankCommand(RankScope.Channel(context.channel)))
             context.config.language.container.rankCommandSubUser ->
-                context.event.message.mentions.members.firstOrNull()
+                context.event.message.mentions.members
+                    .firstOrNull { it.idLong != context.event.jda.selfUser.idLong }
                     ?.user
                     .let { this.parseUserRank(context, it) }
             else -> Either.Right(RankCommand(RankScope.Global))

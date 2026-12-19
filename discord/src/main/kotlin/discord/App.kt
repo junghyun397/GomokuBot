@@ -15,7 +15,6 @@ import dev.minn.jda.ktx.events.CoroutineEventManager
 import dev.minn.jda.ktx.events.getDefaultScope
 import dev.minn.jda.ktx.events.listener
 import discord.assets.ASCII_SPLASH
-import discord.assets.COMMAND_PREFIX
 import discord.assets.NAVIGATION_EMOJIS
 import discord.interact.ChannelManager
 import discord.interact.DiscordConfig
@@ -133,12 +132,11 @@ object GomokuBot {
         val shardManager = DefaultShardManagerBuilder.createLight(discordConfig.token)
             .setShardsTotal(discordConfig.shards)
             .setEventManagerProvider { _ -> CoroutineEventManager() }
-            .setActivity(Activity.customStatus("/help or ${COMMAND_PREFIX}help or @GomokuBot"))
+            .setActivity(Activity.customStatus("/help or @GomokuBot"))
             .setStatus(OnlineStatus.ONLINE)
             .setEnabledIntents(
                 GatewayIntent.GUILD_MESSAGES,
                 GatewayIntent.GUILD_MESSAGE_REACTIONS,
-                GatewayIntent.MESSAGE_CONTENT,
             )
             .build()
 
@@ -173,23 +171,23 @@ object GomokuBot {
 
                 shardManager.eventFlow<MessageReceivedEvent>()
                     .filter {
-                        it.isFromGuild
-                                && !it.author.isBot
-                                && (it.message.contentRaw.startsWith(COMMAND_PREFIX) ||
-                                    (!it.message.mentions.mentionsEveryone()
-                                                && it.message.mentions.membersBag.size == 1
-                                                && it.message.mentions.isMentioned(it.jda.selfUser)
-                                    )
-                                )
+                        it.isFromGuild && !it.author.isBot
+                                && !it.message.mentions.mentionsEveryone()
+                                && it.message.mentions.isMentioned(it.jda.selfUser)
                     }
-                    .route {
-                        textCommandRouter(UserInteractionContext.fromJDAEvent(
+                    .route { event ->
+                        val payload = mentionCommandPayload(event.message.contentRaw, event.jda.selfUser.id)
+                            ?: return@route null
+
+                        val context = UserInteractionContext.fromJDAEvent(
                             discordConfig,
                             shardManager,
-                            it,
-                            it.author,
-                            it.guild
-                        ))
+                            event,
+                            event.author,
+                            event.guild
+                        )
+
+                        mentionCommandRouter(context, payload)
                     },
 
                 shardManager.eventFlow<ButtonInteractionEvent>()

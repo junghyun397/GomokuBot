@@ -19,7 +19,10 @@ import core.interact.message.NoticeLevel
 import core.interact.parse.ParseFailure
 import core.session.SessionPool
 import discord.ActionLogRecord
-import discord.assets.*
+import discord.assets.EMOJI_CHECK
+import discord.assets.EMOJI_CROSS
+import discord.assets.editMessageByMessageRef
+import discord.assets.profile
 import discord.executeAndRecord
 import discord.interact.ChannelManager
 import discord.interact.UserInteractionContext
@@ -197,24 +200,22 @@ suspend fun slashCommandRouter(context: UserInteractionContext<SlashCommandInter
     return executeAndRecord(context, result)
 }
 
-context(dbConnection: DatabaseConnection, mintakaServer: MintakaServer, sessions: SessionPool)
-suspend fun textCommandRouter(context: UserInteractionContext<MessageReceivedEvent>): List<ActionLogRecord>? {
-    val platform = DiscordPlatformService(context.shardManager, context.discordConfig, context.jdaChannel)
-    val messageRaw = context.event.message.contentRaw
-
-    val payload = when {
-        messageRaw.startsWith(COMMAND_PREFIX) -> messageRaw.drop(1).split(" ")
-        else -> {
-            // drop <@000000000000000000>
-            val payload = messageRaw.drop(21).trimStart().split(" ")
-
-            when {
-                payload.first().isEmpty() -> listOf("help")
-                else -> payload
-            }
-        }
+internal fun mentionCommandPayload(message: String, botId: String): List<String>? {
+    val command = when {
+        message.startsWith("<@$botId>") -> message.removePrefix("<@$botId>")
+        message.startsWith("<@!$botId>") -> message.removePrefix("<@!$botId>")
+        else -> return null
     }
 
+    return command.trim().ifEmpty { "help" }.split(Regex("""\s+"""))
+}
+
+context(dbConnection: DatabaseConnection, mintakaServer: MintakaServer, sessions: SessionPool)
+suspend fun mentionCommandRouter(
+    context: UserInteractionContext<MessageReceivedEvent>,
+    payload: List<String>,
+): List<ActionLogRecord>? {
+    val platform = DiscordPlatformService(context.shardManager, context.discordConfig, context.jdaChannel)
     val parsable = matchCommand(command = payload.first(), container = context.config.language.container)
         ?: return null
 

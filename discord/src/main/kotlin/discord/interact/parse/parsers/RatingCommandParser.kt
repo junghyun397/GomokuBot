@@ -7,7 +7,6 @@ import core.interact.i18n.LanguageContainer
 import core.interact.parse.CommandParser
 import core.session.SessionPool
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.interact.UserInteractionContext
 import discord.interact.parse.BuildableCommand
 import discord.interact.parse.ParsableCommand
@@ -23,7 +22,7 @@ object RatingCommandParser : CommandParser, ParsableCommand, BuildableCommand {
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.ratingCommand}` or `$COMMAND_PREFIX${container.ratingCommand}`",
+            slashCommand = container.ratingCommand,
             description = container.commandUsageRating
         ),
     )

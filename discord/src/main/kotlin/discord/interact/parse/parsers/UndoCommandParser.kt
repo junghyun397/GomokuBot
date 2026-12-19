@@ -8,7 +8,6 @@ import core.interact.parse.SessionSideParser
 import core.session.SessionPool
 import core.session.entities.PvpGameSession
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.interact.UserInteractionContext
 import discord.interact.parse.BuildableCommand
 import discord.interact.parse.ParsableCommand
@@ -24,7 +23,7 @@ object UndoCommandParser : SessionSideParser(), ParsableCommand, BuildableComman
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.undoCommand}` or `$COMMAND_PREFIX${container.undoCommand}`",
+            slashCommand = container.undoCommand,
             description = container.undoCommandDescription
         ),
     )

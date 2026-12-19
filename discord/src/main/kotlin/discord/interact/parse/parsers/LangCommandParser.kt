@@ -17,7 +17,6 @@ import core.session.SessionPool
 import dev.minn.jda.ktx.interactions.commands.choice
 import dev.minn.jda.ktx.interactions.commands.option
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.interact.UserInteractionContext
 import discord.interact.parse.BuildableCommand
 import discord.interact.parse.ParsableCommand
@@ -33,7 +32,7 @@ object LangCommandParser : CommandParser, ParsableCommand, BuildableCommand {
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.languageCommand}` or `$COMMAND_PREFIX${container.languageCommand}`",
+            slashCommand = container.languageCommand,
             description = container.commandUsageLang
         ),
     )

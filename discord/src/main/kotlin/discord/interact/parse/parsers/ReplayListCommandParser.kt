@@ -7,7 +7,6 @@ import core.interact.i18n.LanguageContainer
 import core.interact.parse.CommandParser
 import core.session.SessionPool
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.assets.messageRef
 import discord.interact.UserInteractionContext
 import discord.interact.parse.BuildableCommand
@@ -26,7 +25,7 @@ object ReplayListCommandParser : CommandParser, ParsableCommand, BuildableComman
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.replayCommand}` or `$COMMAND_PREFIX${container.replayCommand}`",
+            slashCommand = container.replayCommand,
             description = container.commandUsageReplay
         ),
     )

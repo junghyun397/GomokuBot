@@ -6,7 +6,6 @@ import core.interact.i18n.LanguageContainer
 import core.interact.parse.SessionSideParser
 import core.session.SessionPool
 import dev.minn.jda.ktx.interactions.commands.slash
-import discord.assets.COMMAND_PREFIX
 import discord.interact.UserInteractionContext
 import discord.interact.parse.BuildableCommand
 import discord.interact.parse.ParsableCommand
@@ -22,7 +21,7 @@ object ResignCommandParser : SessionSideParser(), ParsableCommand, BuildableComm
 
     override fun getLocalizedUsages(container: LanguageContainer) = listOf(
         BuildableCommand.Usage(
-            usage = "`/${container.resignCommand}` or `$COMMAND_PREFIX${container.resignCommand}`",
+            slashCommand = container.resignCommand,
             description = container.commandUsageResign
         ),
     )

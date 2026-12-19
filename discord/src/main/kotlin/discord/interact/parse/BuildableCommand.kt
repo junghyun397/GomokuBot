@@ -14,7 +14,11 @@ val buildableCommands: Set<BuildableCommand> =
 
 interface BuildableCommand {
 
-    data class Usage(val usage: String, val description: String)
+    data class Usage(
+        val slashCommand: String,
+        val description: String,
+        val mentionCommand: String = slashCommand,
+    )
 
     fun getLocalizedName(container: LanguageContainer): String
 

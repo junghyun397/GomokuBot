@@ -449,10 +449,10 @@ object DiscordMessageRenderer {
 
             buildableCommands
                 .flatMap { it.getLocalizedUsages(container) }
-                .forEach { (usage, description) ->
+                .forEach { usage ->
                     this.field {
-                        this.name = usage
-                        this.value = description
+                        this.name = "`/${usage.slashCommand}` or `@GomokuBot ${usage.mentionCommand}`"
+                        this.value = usage.description
                         this.inline = false
                     }
                 }
