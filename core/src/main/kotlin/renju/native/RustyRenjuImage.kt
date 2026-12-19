@@ -3,11 +3,12 @@ package renju.native
 import java.lang.foreign.Arena
 import java.lang.foreign.MemoryLayout.PathElement.groupElement
 import java.lang.foreign.MemorySegment
+import java.lang.foreign.SegmentAllocator
 import java.lang.foreign.ValueLayout.*
 
 internal object RustyRenjuImage {
 
-    private val symbols = NativeSymbols(NativeLibraryLoader.libraryLookup("rusty_renju_image"), "rusty_renju_image")
+    private val symbols = NativeSymbols(libraryLookup("rusty_renju_image"), "rusty_renju_image")
 
     val rendererLast = this.symbols.byte("renderer_last")
     val rendererPair = this.symbols.byte("renderer_pair")
@@ -37,8 +38,8 @@ internal object RustyRenjuImage {
         blinds: IntArray?,
     ): ByteArray =
         Arena.ofConfined().use { arena ->
-            val buffer = this.renderCall.invokeWithArguments(
-                arena,
+            val buffer = this.renderCall.invokeExact(
+                arena as SegmentAllocator,
                 this.formatPng,
                 1.0f,
                 option,
@@ -61,7 +62,7 @@ internal object RustyRenjuImage {
 
                 pointer.reinterpret(size).toArray(JAVA_BYTE)
             } finally {
-                this.freeBufferCall.invokeWithArguments(buffer)
+                this.freeBufferCall.invokeExact(buffer)
             }
         }
 

@@ -9,7 +9,7 @@ import java.lang.foreign.ValueLayout.*
 
 internal object RustyRenju {
 
-    private val symbols = NativeSymbols(NativeLibraryLoader.libraryLookup("rusty_renju_c"), "rusty_renju")
+    private val symbols = NativeSymbols(libraryLookup("rusty_renju_c"), "rusty_renju")
 
     val colorBlack = this.symbols.byte("color_black")
     val colorWhite = this.symbols.byte("color_white")
@@ -55,7 +55,7 @@ internal object RustyRenju {
 
     fun emptyBoard(): MemorySegment =
         checkNotNull(this.createBoard { out ->
-            this.emptyBoardCall.invokeWithArguments(this.ruleRenju, out) as Boolean
+            this.emptyBoardCall.invokeExact(this.ruleRenju, out) as Boolean
         }) { "Native board initialization failed" }
 
     fun fromHistory(actions: IntArray?): MemorySegment =
@@ -63,24 +63,26 @@ internal object RustyRenju {
             val input = actions.toNativeSegmentOrNull(arena)
 
             checkNotNull(this.createBoard { out ->
-                this.fromHistoryCall.invokeWithArguments(this.ruleRenju, input, actions?.size?.toLong() ?: 0L, out) as Boolean
+                this.fromHistoryCall.invokeExact(this.ruleRenju, input, actions?.size?.toLong() ?: 0L, out) as Boolean
             }) { "Native board initialization from history failed" }
         }
 
     fun set(board: MemorySegment, pos: Pos?): MemorySegment? =
         this.createBoard { out ->
-            this.setCall.invokeWithArguments(board, pos?.idx ?: this.posNone, out) as Boolean
+            this.setCall.invokeExact(board, pos?.idx ?: this.posNone, out) as Boolean
         }
 
     fun unset(board: MemorySegment, pos: Pos?): MemorySegment? =
         this.createBoard { out ->
-            this.unsetCall.invokeWithArguments(board, pos?.idx ?: this.posNone, out) as Boolean
+            this.unsetCall.invokeExact(board, pos?.idx ?: this.posNone, out) as Boolean
         }
 
     fun describe(board: MemorySegment): BoardDescribe =
         Arena.ofConfined().use { arena ->
             val out = arena.allocate(BoardDescribe.layout)
-            check(this.describeCall.invokeWithArguments(board, out) as Boolean) { "Native board description failed" }
+
+            val succeed = this.describeCall.invokeExact(board, out) as Boolean
+            check(succeed) { "Native board description failed" }
 
             BoardDescribe(out)
         }
@@ -88,7 +90,9 @@ internal object RustyRenju {
     fun patterns(board: MemorySegment): ColorContainer<IntArray> =
         Arena.ofConfined().use { arena ->
             val out = arena.allocate(this.patternsLayout)
-            check(this.patternsCall.invokeWithArguments(board, out) as Boolean) { "Native board pattern extraction failed" }
+
+            val succeed = this.patternsCall.invokeExact(board, out) as Boolean
+            check(succeed) { "Native board pattern extraction failed" }
 
             val size = Pos.BOARD_SIZE * JAVA_INT.byteSize()
 
@@ -99,12 +103,14 @@ internal object RustyRenju {
         }
 
     fun toText(board: MemorySegment): String {
-        val size = this.toTextCall.invokeWithArguments(board, MemorySegment.NULL, 0L) as Long
+        val size = this.toTextCall.invokeExact(board, MemorySegment.NULL, 0L) as Long
         check(size > 0) { "Native board string conversion failed" }
 
         return Arena.ofConfined().use { arena ->
             val out = arena.allocate(size)
-            this.toTextCall.invokeWithArguments(board, out, size)
+
+            val writtenSize = this.toTextCall.invokeExact(board, out, size) as Long
+            check(writtenSize == size) { "Native board string conversion failed" }
 
             out.getString(0)
         }

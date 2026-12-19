@@ -10,11 +10,11 @@ internal class NativeSymbols(
 
     private val linker = Linker.nativeLinker()
 
-    fun byte(name: String) = this.function(name, ValueLayout.JAVA_BYTE).invokeWithArguments() as Byte
+    fun byte(name: String) = this.function(name, ValueLayout.JAVA_BYTE).invokeExact() as Byte
 
-    fun int(name: String) = this.function(name, ValueLayout.JAVA_INT).invokeWithArguments() as Int
+    fun int(name: String) = this.function(name, ValueLayout.JAVA_INT).invokeExact() as Int
 
-    fun long(name: String) = this.function(name, ValueLayout.JAVA_LONG).invokeWithArguments() as Long
+    fun long(name: String) = this.function(name, ValueLayout.JAVA_LONG).invokeExact() as Long
 
     fun function(name: String, result: MemoryLayout, vararg arguments: MemoryLayout): MethodHandle =
         this.linker.downcallHandle(this.symbol(name), FunctionDescriptor.of(result, *arguments))
